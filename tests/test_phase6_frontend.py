@@ -38,6 +38,10 @@ def test_frontend_dashboard_and_static_assets_served(monkeypatch, tmp_path):
         assert terms_resp.status_code == 200
         assert "WorkPilot Terms of Service" in terms_resp.text
 
+        verify_resp = client.get("/google760e8216881d3738.html")
+        assert verify_resp.status_code == 200
+        assert verify_resp.text == "google-site-verification: google760e8216881d3738.html"
+
         css_resp = client.get("/static/css/style.css")
         assert css_resp.status_code == 200
         assert "text/css" in css_resp.headers["content-type"]

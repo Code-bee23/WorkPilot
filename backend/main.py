@@ -133,6 +133,10 @@ def create_app() -> FastAPI:
         async def serve_terms_of_service() -> FileResponse:
             return FileResponse(frontend_dir / "terms.html")
 
+        @application.get("/google760e8216881d3738.html", include_in_schema=False)
+        async def serve_google_verification() -> FileResponse:
+            return FileResponse(frontend_dir / "google760e8216881d3738.html")
+
     return application
 
 
