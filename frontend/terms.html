@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Terms of Service — WorkPilot</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+  <style>
+    body { overflow: auto; }
+    .legal-wrap { max-width: 820px; margin: 40px auto; padding: 0 20px 60px; }
+    .legal-card { background: var(--bg-panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 28px; }
+    .legal-card h1 { margin-top: 0; font-size: 24px; }
+    .legal-card h2 { margin-top: 22px; font-size: 16px; }
+    .legal-card p, .legal-card li { color: var(--text-muted); font-size: 14px; }
+    .legal-card a { color: #93c5fd; }
+    .legal-back { display: inline-block; margin-bottom: 16px; color: #93c5fd; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <main class="legal-wrap">
+    <a class="legal-back" href="/">&larr; Back to WorkPilot Dashboard</a>
+    <article class="legal-card">
+      <h1>WorkPilot Terms of Service</h1>
+      <p>Effective date: December 17, 2026</p>
+
+      <h2>1. Acceptance of Terms</h2>
+      <p>
+        By signing into and using WorkPilot, you agree to these Terms of Service and our
+        <a href="/privacy">Privacy Policy</a>.
+      </p>
+
+      <h2>2. Service Description</h2>
+      <p>
+        WorkPilot provides natural-language orchestration over your connected Google Workspace
+        services (Gmail, Google Sheets, and Google Calendar) with backend-enforced human approval
+        for sensitive external actions.
+      </p>
+
+      <h2>3. User Responsibilities</h2>
+      <ul>
+        <li>You are responsible for reviewing exact action payloads (recipients, email content, calendar invitees/times, and spreadsheet updates) in the Approval Center before clicking <strong>Approve &amp; Execute</strong>.</li>
+        <li>You must comply with Google's Terms of Service and Acceptable Use policies when operating on connected Google Workspace accounts.</li>
+        <li>You must not attempt to bypass authentication, approval checks, or API rate limits.</li>
+      </ul>
+
+      <h2>4. Third-Party Services &amp; Availability</h2>
+      <p>
+        WorkPilot relies on third-party APIs including Google Workspace APIs and Groq LLM APIs.
+        Service availability and latency depend on those upstream providers.
+      </p>
+
+      <h2>5. Limitation of Liability</h2>
+      <p>
+        WorkPilot is provided on an "AS IS" and "AS AVAILABLE" basis without warranties of any kind.
+        To the maximum extent permitted by law, the operator is not liable for indirect or
+        consequential damages arising from approved actions or upstream API outages.
+      </p>
+    </article>
+  </main>
+</body>
+</html>

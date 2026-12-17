@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WorkPilot — AI Workspace Operations Agent</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Mobile Backdrop -->
+    <div id="sidebar-backdrop" class="sidebar-backdrop hidden" aria-hidden="true"></div>
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar" aria-label="Workspace Navigation">
+      <div class="sidebar-header">
+        <div class="brand">
+          <div class="brand-logo" aria-hidden="true">W</div>
+          <div>
+            <div class="brand-name">WorkPilot</div>
+            <div class="brand-sub">Workspace Agent</div>
+          </div>
+        </div>
+        <button id="close-sidebar-btn" class="icon-btn mobile-only" type="button" aria-label="Close sidebar">
+          ✕
+        </button>
+      </div>
+
+      <div class="sidebar-actions">
+        <button id="new-chat-btn" class="btn btn-primary btn-full" type="button">
+          <span>+</span> New Conversation
+        </button>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Primary Views">
+        <button class="nav-item active" data-view="chat" type="button">
+          <span class="nav-dot"></span>
+          <span>Assistant &amp; Approvals</span>
+        </button>
+        <button class="nav-item" data-view="integrations" type="button">
+          <span class="nav-dot"></span>
+          <span>Workspace Integrations</span>
+          <span id="nav-google-pill" class="mini-pill offline">Offline</span>
+        </button>
+        <button class="nav-item" data-view="settings" type="button">
+          <span class="nav-dot"></span>
+          <span>Settings &amp; Health</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-section-label">Chat History</div>
+      <div id="conversation-list" class="conversation-list" role="list">
+        <div class="empty-muted">No conversations yet.</div>
+      </div>
+
+      <div class="sidebar-footer">
+        <div id="account-chip" class="account-chip">
+          <span class="status-dot offline" id="account-status-dot"></span>
+          <div class="account-chip-text">
+            <div id="account-email" class="account-email">Not connected</div>
+            <div class="account-meta">Google Workspace</div>
+          </div>
+        </div>
+        <button id="sidebar-auth-btn" class="btn btn-secondary btn-full" type="button">
+          Connect Google
+        </button>
+        <div class="legal-links">
+          <a href="/privacy">Privacy Policy</a>
+          <span>·</span>
+          <a href="/terms">Terms of Service</a>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-area">
+      <!-- Top Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="open-sidebar-btn" class="icon-btn mobile-only" type="button" aria-label="Open menu">
+            ☰
+          </button>
+          <div>
+            <h1 id="view-title" class="view-title">Workspace Assistant</h1>
+            <p id="view-subtitle" class="view-subtitle">
+              Tool-using AI agent with human-in-the-loop security boundaries
+            </p>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <div class="agent-status-pill" id="agent-status-pill">
+            <span class="pulse-dot ready" id="agent-status-dot"></span>
+            <span id="agent-status-text">Ready</span>
+          </div>
+          <button id="refresh-all-btn" class="btn btn-ghost btn-sm" type="button" title="Refresh approvals, history, and status">
+            Refresh
+          </button>
+        </div>
+      </header>
+
+      <!-- Toast Container -->
+      <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+      <!-- View 1: Chat + Approval Center + Activity History -->
+      <main id="view-chat" class="workspace-grid">
+        <!-- Left: Chat Stream & Input -->
+        <section class="panel chat-panel" aria-label="Chat Interface">
+          <div class="panel-header">
+            <span class="panel-title">Conversation</span>
+            <span id="active-conv-badge" class="code-badge">New session</span>
+          </div>
+
+          <div id="chat-messages" class="chat-messages">
+            <div class="welcome-card">
+              <h2>Direct your Google Workspace securely</h2>
+              <p>
+                WorkPilot executes read-only lookups and drafts immediately, and holds sensitive
+                actions (sending emails, creating calendar events, updating cells) for your explicit approval.
+              </p>
+              <div class="prompt-chips">
+                <button class="chip-btn" type="button" data-prompt="List my spreadsheets and summarize any pending tasks.">
+                  List &amp; summarize spreadsheets
+                </button>
+                <button class="chip-btn" type="button" data-prompt="Search my unread emails from this week and summarize key action items.">
+                  Summarize unread emails
+                </button>
+                <button class="chip-btn" type="button" data-prompt="Check my calendar events for the next 3 days and identify open slots.">
+                  Check calendar availability
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <form id="chat-form" class="chat-input-bar">
+            <textarea
+              id="chat-input"
+              rows="2"
+              placeholder="Ask WorkPilot to inspect sheets, draft emails, or propose a meeting..."
+              required
+            ></textarea>
+            <button id="send-btn" class="btn btn-primary" type="submit">Send</button>
+          </form>
+        </section>
+
+        <!-- Right: Approval Center + Activity History -->
+        <aside class="inspector-column" aria-label="Approvals and Activity">
+          <!-- Approval Center -->
+          <section class="panel approval-panel">
+            <div class="panel-header">
+              <div class="panel-title-group">
+                <span class="panel-title">Approval Center</span>
+                <span id="pending-count-badge" class="count-badge">0</span>
+              </div>
+              <select id="approval-filter" class="select-sm" aria-label="Filter approvals">
+                <option value="pending">Pending</option>
+                <option value="">All</option>
+              </select>
+            </div>
+            <div id="approval-list" class="panel-scroll-body">
+              <div class="empty-muted">Sign in with Google to review pending approvals.</div>
+            </div>
+          </section>
+
+          <!-- Activity History -->
+          <section class="panel activity-panel">
+            <div class="panel-header">
+              <span class="panel-title">Activity History</span>
+              <select id="activity-filter" class="select-sm" aria-label="Filter activity history">
+                <option value="all">All</option>
+                <option value="executed">Completed</option>
+                <option value="failed">Failed</option>
+                <option value="rejected">Rejected</option>
+                <option value="pending">Pending</option>
+                <option value="expired">Expired</option>
+              </select>
+            </div>
+            <div id="activity-list" class="panel-scroll-body">
+              <div class="empty-muted">No recorded actions yet.</div>
+            </div>
+          </section>
+        </aside>
+      </main>
+
+      <!-- View 2: Workspace Integrations -->
+      <section id="view-integrations" class="single-view hidden" aria-label="Workspace Integrations">
+        <div class="cards-grid">
+          <div class="card integration-hero">
+            <div>
+              <h2>Google Workspace OAuth 2.0</h2>
+              <p id="integration-account-desc" class="muted-text">
+                Connect your Google account with least-privilege scopes to enable Gmail, Sheets, and Calendar tools.
+              </p>
+            </div>
+            <div class="hero-actions">
+              <button id="integration-connect-btn" class="btn btn-primary" type="button">
+                Connect Google Account
+              </button>
+              <button id="integration-disconnect-btn" class="btn btn-danger hidden" type="button">
+                Disconnect
+              </button>
+            </div>
+          </div>
+
+          <div class="service-cards">
+            <article class="card service-card">
+              <div class="service-header">
+                <h3>Gmail</h3>
+                <span id="status-gmail" class="status-pill offline">Disconnected</span>
+              </div>
+              <p class="muted-text">
+                Read &amp; search messages, create unsent drafts, and queue emails for approval before sending.
+              </p>
+              <div class="scope-note">Scopes: <code>gmail.readonly</code>, <code>gmail.compose</code></div>
+            </article>
+
+            <article class="card service-card">
+              <div class="service-header">
+                <h3>Google Sheets</h3>
+                <span id="status-sheets" class="status-pill offline">Disconnected</span>
+              </div>
+              <p class="muted-text">
+                List spreadsheets, read &amp; search ranges, and propose cell updates requiring explicit approval.
+              </p>
+              <div class="scope-note">Scopes: <code>spreadsheets</code>, <code>drive.metadata.readonly</code></div>
+            </article>
+
+            <article class="card service-card">
+              <div class="service-header">
+                <h3>Google Calendar</h3>
+                <span id="status-calendar" class="status-pill offline">Disconnected</span>
+              </div>
+              <p class="muted-text">
+                Inspect events, verify free/busy slots, and queue new calendar invitations for approval.
+              </p>
+              <div class="scope-note">Scopes: <code>calendar.readonly</code>, <code>calendar.events</code></div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- View 3: Settings & System Health -->
+      <section id="view-settings" class="single-view hidden" aria-label="Settings and Health">
+        <div class="cards-grid">
+          <article class="card">
+            <div class="service-header">
+              <h2>System &amp; API Readiness</h2>
+              <button id="recheck-health-btn" class="btn btn-secondary btn-sm" type="button">
+                Run Health Check
+              </button>
+            </div>
+            <dl id="health-details" class="kv-grid">
+              <div class="kv-item">
+                <dt>Service Status</dt>
+                <dd id="health-status">—</dd>
+              </div>
+              <div class="kv-item">
+                <dt>Environment</dt>
+                <dd id="health-env">—</dd>
+              </div>
+              <div class="kv-item">
+                <dt>SQLite Database</dt>
+                <dd id="health-db">—</dd>
+              </div>
+              <div class="kv-item">
+                <dt>Groq LLM Configured</dt>
+                <dd id="health-groq">—</dd>
+              </div>
+              <div class="kv-item">
+                <dt>Google OAuth Configured</dt>
+                <dd id="health-oauth">—</dd>
+              </div>
+              <div class="kv-item">
+                <dt>Last Checked</dt>
+                <dd id="health-ts">—</dd>
+              </div>
+            </dl>
+          </article>
+
+          <article class="card">
+            <h2>Dashboard Preferences</h2>
+            <div class="setting-row">
+              <div>
+                <div class="setting-title">Auto-refresh Approvals &amp; Activity</div>
+                <div class="muted-text">Poll pending approvals and audit logs every 15 seconds while active.</div>
+              </div>
+              <label class="switch">
+                <input id="auto-refresh-toggle" type="checkbox" checked />
+                <span class="slider"></span>
+              </label>
+            </div>
+          </article>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

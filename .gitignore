@@ -221,3 +221,13 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# WorkPilot local secrets, databases, and OAuth credentials
+*.db
+*.sqlite
+*.sqlite3
+credentials/*
+!credentials/.gitkeep
+tokens/
+logs/
+
